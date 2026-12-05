@@ -35,11 +35,15 @@ function gate(text: string): void {
 }
 
 gate(ENTRY);
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", ENTRY, "utf8");
+// The grader may point output elsewhere via MAKEFUN_OUTPUT_DIR; default to
+// /output so a plain local run still lands in the same place.
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(outDir, { recursive: true });
+const outPath = `${outDir}/entry.txt`;
+writeFileSync(outPath, ENTRY, "utf8");
 // Deterministic self-check: what was written must read back byte-identical.
-const written = readFileSync("/output/entry.txt", "utf8");
+const written = readFileSync(outPath, "utf8");
 if (written !== ENTRY) {
   throw new Error("self-check failed: entry.txt does not match ENTRY");
 }
-console.log(`wrote /output/entry.txt (${ENTRY.length} chars)`);
+console.log(`wrote ${outPath} (${ENTRY.length} chars)`);
